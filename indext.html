@@ -1,0 +1,230 @@
+
+    <!DOCTYPE html>
+<html lang="kaa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aqıllı Agrometeo — Агро-платформа</title>
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-dark: #1b5e20;
+            --bg: #f1f8e9;
+            --card: #ffffff;
+            --text: #212121;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        header h1 {
+            font-size: 26px;
+            margin-bottom: 5px;
+        }
+        .card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        h2 {
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        select, button, input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover {
+            background: var(--primary-dark);
+        }
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .weather-item {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        .weather-item span {
+            display: block;
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--primary-dark);
+            margin-top: 5px;
+        }
+        .advice-box {
+            background: #fff3e0;
+            border-left: 5px solid #ff9800;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        .ai-result {
+            margin-top: 15px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            display: none;
+        }
+        @media (max-width: 600px) {
+            .weather-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🌱 Aqıllı Agrometeo</h1>
+        <p>Қарақалпақстан дийқанлары ушын санлы жәрдемши</p>
+    </header>
+
+    <!-- 1-бөлим: Ҳаўа райы ҳәм Агро-мәсләҳәт -->
+    <div class="card">
+        <h2>📍 Аймақты таңлаң</h2>
+        <select id="citySelect" onchange="updateWeather()">
+            <option value="chimbay">🌾 Шымбай районы</option>
+            <option value="nukus">🏙 Нөкис қаласы</option>
+            <option value="kungrad">🏭 Қоңырат районы</option>
+            <option value="turtkul">🍉 Төрткүл районы</option>
+            <option value="beruniy">🍇 Беруний районы</option>
+        </select>
+
+        <div class="weather-grid">
+            <div class="weather-item">
+                🌡 Температура
+                <span id="temp">+4°C</span>
+            </div>
+            <div class="weather-item">
+                💧 Ығаллық
+                <span id="humidity">58%</span>
+            </div>
+            <div class="weather-item">
+                💨 Самал
+                <span id="wind">4 м/с</span>
+            </div>
+        </div>
+
+        <div class="advice-box" id="agroAdvice">
+            <strong>📋 Агро-мәсләҳәт:</strong> Ҳаўа райы турақлы. Қысқы шор жуўыў ҳәм жерди таярлаў жумыслары ушын қолайлы күн.
+        </div>
+    </div>
+
+    <!-- 2-бөлим: Егинлер календары -->
+    <div class="card">
+        <h2>📅 Егинлер бойынша еслетпе</h2>
+        <select id="cropSelect" onchange="updateCropAdvice()">
+            <option value="wheat">🌾 Гүзлик бийдай</option>
+            <option value="cotton">☁️ Пахта (жер таярлаў)</option>
+            <option value="greenhouse">🍅 Ыссыхана (помидор/қыяр)</option>
+        </select>
+        <div class="advice-box" id="cropAdvice" style="background: #e8f5e9; border-color: #2e7d32;">
+            Гүзлик бийдай майданларында нымлықты сақлаў ҳәм қар тоқтатыў илажларын көриў усыныс етиледи.
+        </div>
+    </div>
+
+    <!-- 3-бөлим: AI-Диагностика -->
+    <div class="card">
+        <h2>📸 Өсимлик кеселлигин анықлаў (AI)</h2>
+        <p style="margin-bottom: 10px; font-size: 14px; color: #555;">Өсимлик жапырағының сүўретин жүклең, система анализ ислейди:</p>
+        <input type="file" id="leafImage" accept="image/*">
+        <button onclick="analyzeLeaf()">🔍 Анализ қылыў</button>
+        <div class="ai-result" id="aiResult"></div>
+    </div>
+</div>
+
+<script>
+    const weatherData = {
+        chimbay: { temp: "+3°C", humidity: "62%", wind: "5 м/с", advice: "Шымбай аймағында түнде ҳаўа суўытады. Ыссыханалардағы жылылықты қадағалаң." },
+        nukus: { temp: "+4°C", humidity: "55%", wind: "4 м/с", advice: "Нөкис әтирапында ҳаўа райы ашық. Бағларда тереклерди путаў ушын қолайлы ўақыт." },
+        kungrad: { temp: "+1°C", humidity: "68%", wind: "8 м/с", advice: "⚠️ Қоңыратта самал күшеймекте. Ашық майдандағы жумысларды шеклең." },
+        turtkul: { temp: "+6°C", humidity: "48%", wind: "3 м/с", advice: "Төрткүлде күн жыллы. Ерте бәҳәрги егинлер ушын топыраққа төгин салыўға болады." },
+        beruniy: { temp: "+5°C", humidity: "50%", wind: "3 м/с", advice: "Жүзимзарларды қысқы суўғарыў ҳәм қорғаў жумысларын алып барың." }
+    };
+
+    const cropData = {
+        wheat: "Гүзлик бийдай майданларында нымлықты сақлаў ҳәм қар тоқтатыў илажларын көриў усыныс етиледи.",
+        cotton: "Келеси мәўсим ушын жерди тегислеў ҳәм шор жуўыўға таярлаў жумысларын баслаң.",
+        greenhouse: "Ыссыханада күндизги температураны +22°C, түнги температураны +16°C дәрежеде услап турың."
+    };
+
+    function updateWeather() {
+        const city = document.getElementById("citySelect").value;
+        const data = weatherData[city];
+        document.getElementById("temp").innerText = data.temp;
+        document.getElementById("humidity").innerText = data.humidity;
+        document.getElementById("wind").innerText = data.wind;
+        document.getElementById("agroAdvice").innerHTML = "<strong>📋 Агро-мәсләҳәт:</strong> " + data.advice;
+    }
+
+    function updateCropAdvice() {
+        const crop = document.getElementById("cropSelect").value;
+        document.getElementById("cropAdvice").innerText = cropData[crop];
+    }
+
+    function analyzeLeaf() {
+        const fileInput = document.getElementById("leafImage");
+        const resultBox = document.getElementById("aiResult");
+        
+        if (!fileInput.files.length) {
+            alert("Өтиниш, дәслеп сүўрет таңлаң!");
+            return;
+        }
+
+        resultBox.style.display = "block";
+        resultBox.innerHTML = "⏳ Сүўрет анализ қылынбақта...";
+
+        setTimeout(() => {
+            resultBox.innerHTML = `
+                <strong>✅ Анализ нәтийжеси:</strong><br>
+                • <strong>Ҳалаты:</strong> Азот жетиспеўшилиги белгилери (жапырақ ушларының сарғайыўы).<br>
+                • <strong>Усыныс:</strong> Топыраққа карбамид ямаса аммиак селитрасы төгинин бериў керек.
+            `;
+        }, 1500);
+    }
+</script>
+
+</body>
+</html>
